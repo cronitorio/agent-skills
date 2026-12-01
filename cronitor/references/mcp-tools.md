@@ -5,7 +5,7 @@ Generated from the MCP tool registry in the Cronitor repository with
 tools change. The live `tools/list` response is authoritative for field-level
 schemas.
 
-73 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
+82 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
 are available to every role and write tools require a role that can edit that
 resource family.
 
@@ -14,7 +14,7 @@ resource family.
 | `get_status` | Get an account status rollup or the current status of one monitor, in the default environment unless env is given. | `monitor:read` |
 | `list_failing_monitors` | List monitors that are currently failing, in the default environment unless env is given. | `monitor:read` |
 | `setup_monitor` | Create or update ONE heartbeat, job, or check monitor from a human description, by stable key. Accepts human schedules like 'every 30 minutes', applies presets, checks plan limits, and returns the ping URL. Prefer this over create_monitors unless you already have exact API-shaped monitor objects or need to create many at once. Over the plan's monitor limit, the monitor is saved disabled and the response adds monitor_quota; tell the human. | `monitor:write` |
-| `get_setup_context` | Get what an agent needs before setting up monitoring: the plan and its limits, the default environment and notification list, the telemetry URL base, and where the human finds the SDK Integration key. Never returns a secret key. | `monitor:read` |
+| `get_setup_context` | Get what an agent needs before setting up monitoring or error tracking: the plan and its limits, the default environment and notification list, the telemetry URL base, where the human finds the SDK Integration key, and the error-tracking tools for Error Apps and their ingest keys. Never returns a secret key or ingest key. | `monitor:read` |
 | `list_monitors` | List, filter, search, sort, and paginate monitors, matching `cronitor monitor list`. Use detail=summary for inventory; get_monitor for configuration. Request credentials are omitted from both. | `monitor:read` |
 | `search_monitors` | Search monitors with Cronitor's scoped query syntax, matching `cronitor monitor search`. | `monitor:read` |
 | `get_monitor` | Get one monitor by key, matching `cronitor monitor get`. | `monitor:read` |
@@ -84,3 +84,12 @@ resource family.
 | `describe_monitor_assertions` | Use before writing assertions. Returns supported selectors, operators, value syntax, and examples generated from the monitor assertion parser's definitions. | `monitor:read` |
 | `describe_site_query` | Use before query_site. Returns metric meanings and units, supported query shapes, dimensions, ordering rules, time buckets, defaults, and a complete-days example. | `site:read` |
 | `list_issue_assignees` | Find active members of this organization by name or email before assigning an issue. Requires issue:write permission. Use the returned email in assigned_to or assign_to. Does not return roles or credentials. | `issue:write` |
+| `list_errors` | List error groups for the organization with optional filters by error app key, environment, status, level, time range, or search query. | `errors:read` |
+| `get_error` | Get an error group's metadata, 24-hour hourly sparkline, and a trimmed latest event payload. Pass env to scope status, counts, sparkline, and latest_event to that environment. | `errors:read` |
+| `update_error` | Update an error group's status to open, resolved, or ignored in a specific environment or across all environments where it has been seen. | `errors:write` |
+| `list_error_events` | List recent error events belonging to an error group using compound cursor pagination. | `errors:read` |
+| `get_error_event` | Get a single error event with its scrubbed and context-trimmed stacktrace, breadcrumbs, tags, extra metadata, or capture_message details. | `errors:read` |
+| `list_error_apps` | List Error Apps for the organization, including each app's key, name, ingest_key, ingest_url, and last_event_at (ISO 8601 time of the most recent error event across all environments, or null if the app has never received an event). The ingest_key is masked (shortened to its first and last 4 characters) unless the caller has the errors:write scope. | `errors:read` |
+| `create_error_app` | Create a new Error App and return its key, name, ingest_key and ingest_url. | `errors:write` |
+| `rotate_error_app_key` | Rotate an Error App's ingest key and return the updated app with its new ingest_key. The previous ingest key stops accepting events immediately. | `errors:write` |
+| `delete_error_app` | Delete an Error App, its error groups, and its stored error events. This cannot be undone. | `errors:write` |
