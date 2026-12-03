@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cronitor",
+  "displayName": "Cronitor",
+  "version": "1.0.4",
+  "description": "Connect Cronitor's hosted MCP server and agent skill to monitor cron jobs, background workers, heartbeats, websites, and APIs, and to route alerts.",
+  "logo": "plugins/cronitor/assets/logo.svg",
+  "suggestedPrompts": [
+    "Set up Cronitor monitoring for this project",
+    "Which of my Cronitor monitors are failing right now?",
+    "Send my Cronitor alerts to Slack"
+  ],
+  "author": {
+    "name": "Cronitor",
+    "email": "support@cronitor.io",
+    "url": "https://cronitor.io"
+  },
+  "homepage": "https://cronitor.io/docs/agent-quickstart",
+  "repository": "https://github.com/cronitorio/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "cron",
+    "monitoring",
+    "heartbeats",
+    "uptime",
+    "alerts",
+    "status pages"
+  ],
+  "skills": "plugins/cronitor/skills"
+}

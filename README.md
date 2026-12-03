@@ -10,6 +10,12 @@ npx skills add cronitorio/agent-skills
 
 Claude Code users can instead copy a skill folder to `~/.claude/skills/` (user scope) or `<project>/.claude/skills/` (project scope).
 
+Antigravity users can install the plugin bundle (MCP server plus skill) with:
+
+```bash
+agy plugin install https://github.com/cronitorio/agent-skills
+```
+
 ## Skills
 
 | Skill | Purpose |
