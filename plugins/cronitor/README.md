@@ -32,7 +32,15 @@ codex plugin marketplace add cronitorio/agent-skills
 codex plugin add cronitor@cronitor
 ```
 
-Then sign in to the MCP server from your client (`/mcp` in Claude Code, `codex mcp login cronitor` in Codex) and ask your agent to set up Cronitor monitoring for your project.
+Antigravity (plugin root is this repository; skills and icon are reused from `plugins/cronitor`):
+
+```bash
+agy plugin install https://github.com/cronitorio/agent-skills
+```
+
+Cursor: this repository is a Cursor plugin marketplace. Add `cronitorio/agent-skills` as a plugin marketplace, or copy `plugins/cronitor` to `~/.cursor/plugins/local/cronitor` and restart Cursor. A first-party Cursor Marketplace listing is submitted separately.
+
+Then sign in to the MCP server from your client (`/mcp` in Claude Code and Antigravity, `codex mcp login cronitor` in Codex) and ask your agent to set up Cronitor monitoring for your project.
 
 ## Privacy and support
 
