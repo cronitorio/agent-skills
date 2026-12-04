@@ -72,7 +72,7 @@ resource family.
 | `create_site` | Create a Real User Monitoring site, matching `cronitor site create`. The response includes the install snippet. | `site:write` |
 | `update_site` | Update supplied RUM site settings by key, matching `cronitor site update`. | `site:write` |
 | `delete_site` | Delete one RUM site by key and all its associated monitors, matching `cronitor site delete`. | `site:write` |
-| `query_site` | Query RUM aggregations, breakdowns, time series, search options, or error groups, matching `cronitor site query`. Use describe_site_query for metric meanings, valid combinations, and complete local-day examples. | `site:read` |
+| `query_site` | Query RUM aggregations, breakdowns, time series, search options, error groups, or explain traffic spikes, matching `cronitor site query`. Use describe_site_query for metric meanings, valid combinations, and complete local-day examples. | `site:read` |
 | `list_site_errors` | List JavaScript errors, optionally for one site, matching `cronitor site error list`. | `site:read` |
 | `get_site_error` | Get one JavaScript error by key, matching `cronitor site error get`. | `site:read` |
 | `list_integrations` | List alert destinations on the account. Does not include the service catalogue. | `integration:read` |
