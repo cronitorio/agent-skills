@@ -5,7 +5,7 @@ Generated from the MCP tool registry in the Cronitor repository with
 tools change. The live `tools/list` response is authoritative for field-level
 schemas.
 
-84 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
+87 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
 are available to every role and write tools require a role that can edit that
 resource family.
 
@@ -72,9 +72,12 @@ resource family.
 | `create_site` | Create a Real User Monitoring site, matching `cronitor site create`. The response includes the install snippet. | `site:write` |
 | `update_site` | Update supplied RUM site settings by key, matching `cronitor site update`. | `site:write` |
 | `delete_site` | Delete one RUM site by key and all its associated monitors, matching `cronitor site delete`. | `site:write` |
-| `query_site` | Query RUM aggregations, breakdowns, time series, search options, error groups, or explain traffic spikes, matching `cronitor site query`. Use describe_site_query for metric meanings, valid combinations, and complete local-day examples. | `site:read` |
+| `query_site` | Query RUM aggregations, breakdowns, time series, search options, error groups, or explain traffic spikes, matching `cronitor site query`. Site exclude rules hide matching historical events from all site queries, and explain suggested_filters can be saved with create_site_exclude_rule. Use describe_site_query for metric meanings, valid combinations, and complete local-day examples. | `site:read` |
 | `list_site_errors` | List JavaScript errors, optionally for one site, matching `cronitor site error list`. | `site:read` |
 | `get_site_error` | Get one JavaScript error by key, matching `cronitor site error get`. | `site:read` |
+| `list_site_exclude_rules` | List exclude rules configured for a RUM site. | `site:read` |
+| `create_site_exclude_rule` | Create an exclude rule for a RUM site to drop matching traffic at intake and hide matching history from queries and alerts. Pass dry_run=true to preview 30-day matching session and event counts before saving. | `site:write` |
+| `delete_site_exclude_rule` | Delete an exclude rule from a RUM site and restore any hidden historical data. | `site:write` |
 | `list_integrations` | List alert destinations on the account. Does not include the service catalogue. | `integration:read` |
 | `get_integration_services` | Return the integration catalogue and whether each service is available on the current plan. | `integration:read` |
 | `create_integration` | Start a browser handoff for a key-based alert destination. Hand authorize_url to the human; they enter the key or webhook URL in the browser. Do not ask for or accept those secrets here. Slack and PagerDuty use connect_integration. Telegram is linked from the bot and returns a docs URL. With add_to, the destination joins those notification lists when the human finishes, even if you stop polling; check_integration_connection reports added_to. | `integration:write` |
