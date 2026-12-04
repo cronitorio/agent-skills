@@ -1,6 +1,6 @@
 # Cronitor
 
-Cronitor monitors cron jobs, background workers, heartbeats, websites, APIs, and MCP servers, and alerts you when they fail. This plugin connects Antigravity to Cronitor so your agent can set that monitoring up with you.
+Cronitor monitors cron jobs, background workers, heartbeats, websites, APIs, MCP servers, and application errors, and alerts you when they fail. This plugin connects Antigravity to Cronitor so your agent can set that monitoring up with you.
 
 ## What it installs
 

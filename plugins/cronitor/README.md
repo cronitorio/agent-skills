@@ -1,6 +1,6 @@
 # Cronitor plugin
 
-Cronitor monitors cron jobs, background workers, heartbeats, websites, APIs, and MCP servers, and alerts you when they fail. This plugin connects your coding agent to Cronitor so it can set that monitoring up with you.
+Cronitor monitors cron jobs, background workers, heartbeats, websites, APIs, MCP servers, and application errors, and alerts you when they fail. This plugin connects your coding agent to Cronitor so it can set that monitoring up with you.
 
 ## What it installs
 

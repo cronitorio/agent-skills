@@ -36,6 +36,7 @@ Or copy the skill folder into `~/.claude/skills/cronitor`.
 | Sign up or connect an account | [Connect Cronitor](#connect-cronitor) | A read-only call succeeds against the confirmed organization |
 | Understand current coverage | [Audit monitoring](#audit-monitoring) | You report what is covered, what is not, and the evidence for each conclusion |
 | Monitor a workload or endpoint | [Add monitoring](#add-monitoring) | Cronitor observes the real workload or performs a successful real probe |
+| Track application exceptions and errors | [Add error tracking](#add-error-tracking) | An Error App exists, Cronitor has listed the test event, and the `type=error` monitor is saved and read back |
 | Send alerts to Slack, Teams, or another channel | [Connect an alert destination](#connect-an-alert-destination) | The destination is on the notification list and reads back |
 | Understand a failure | [Investigate a failure](#investigate-a-failure) | You explain the evidence, likely cause, and next action without changing state |
 | Understand performance, failure counts, or trends | [Query metrics](#query-metrics) | You report the numbers, the time range, and the environment they cover |
@@ -50,7 +51,7 @@ If a request contains several of these tasks, follow only the recipes needed for
 - Use read-only discovery before writes and reconcile stable resource keys instead of creating duplicates.
 - Ask before expanding beyond the requested scope or creating public status pages or incidents, notification destinations, paid resources, or destructive changes.
 - MCP is the control plane, not the telemetry path. Jobs and heartbeats must send telemetry directly from the real runtime. Read [Control plane, not data plane](https://cronitor.io/docs/mcp-server.md#control-plane-not-data-plane).
-- Prefer CronitorCLI or a Cronitor SDK to report telemetry; calling the monitor's telemetry URL from the job is a fine fallback. The telemetry URL contains a telemetry-only key and is not a secret.
+- Prefer installing the appropriate [Cronitor SDK](https://cronitor.io/docs/sdks.md) in the application environment for job monitoring, heartbeats, metrics, error tracking, and monitor configuration; use CronitorCLI for shell commands and host cron, and the monitor's telemetry URL as a fallback. The telemetry URL contains a telemetry-only key and is not a secret.
 - CronitorCLI and the SDKs read `CRONITOR_API_KEY`. `CRONITOR_API_KEY` must be the SDK Integration key. A host where the human ran `cronitor auth login` needs no key. Otherwise, ask the human to add it to the runtime's secret store, copied from Settings → API Keys → SDK Integration. Never ask for the value in chat or commit it.
 - Never send a setup-session ping and claim the workload is monitored. Never deliberately fail a production workload to test alerting.
 - Request event messages, invocation output, request headers or bodies, RUM visitor data, and private status-page configuration only when the task requires them.
@@ -74,6 +75,7 @@ Discovery is read-only. In the repository, look for:
 - long-running workers and queue consumers;
 - public URLs and health routes in deploy configuration, environment examples, and the README;
 - a web frontend root layout, for the web analytics snippet;
+- backend services, web apps, or workers that throw exceptions, for error tracking;
 - existing Cronitor packages, monitor keys, and environment variables.
 
 In Cronitor, call `get_setup_context({})`, `get_status({})`, `list_notification_lists({})`, and `get_integration_services({})`. `get_setup_context` returns plan limits so the proposal fits the plan. If `get_status` reports "No monitors yet.", there is nothing to reconcile. Otherwise match what you found against existing monitors with `search_monitors` before you propose anything new. The default notification list emails the person who signed up, so a new monitor alerts someone from the start.
@@ -94,9 +96,10 @@ Questions
 2. Do you run scheduled jobs outside this repository: Linux cron, Windows Task Scheduler, Kubernetes CronJobs, or another scheduler? (default: no)
 3. Uptime checks for <URLs>? (default: yes, every 5 minutes)
 4. Web analytics and performance monitoring for <frontend>? (default: yes)
-5. A status page? (default: no)
-6. Alerts go to <signup email>. Also send them to Slack, Teams, Discord, or another channel? (default: email only)
-7. Environment and timezone for cron schedules? (default: production, the account's timezone from `get_setup_context`)
+5. Error tracking for <app or service>? (default: yes)
+6. A status page? (default: no)
+7. Alerts go to <signup email>. Also send them to Slack, Teams, Discord, or another channel? (default: email only)
+8. Environment and timezone for cron schedules? (default: production, the account's timezone from `get_setup_context`)
 ```
 
 Always ask question 2, even when you found scheduled work in the repository. Schedulers on servers, Windows machines, and clusters are often defined outside the application repository. Omit question 4 when there is no web frontend. Offer only the alert channels that `get_integration_services` marks available. If your client has a structured question tool, use it.
@@ -109,7 +112,7 @@ Show one table with a row per resource: resource, type, how it reports, alert ro
 
 ### 5. Act
 
-Create resources with MCP. Instrument code with CronitorCLI or the repository's Cronitor SDK, following [Add monitoring](#add-monitoring). For hosts outside the repository, give the human the exact commands to run. Connect alert channels with [Connect an alert destination](#connect-an-alert-destination).
+Create resources with MCP. Install the repository's Cronitor SDK to instrument jobs, heartbeats, metrics, and errors (or use CronitorCLI for shell commands), following [Add monitoring](#add-monitoring) and [Add error tracking](#add-error-tracking). For hosts outside the repository, give the human the exact commands to run. Connect alert channels with [Connect an alert destination](#connect-an-alert-destination).
 
 ### 6. Verify and report
 
@@ -196,10 +199,11 @@ Choose the monitor that proves the outcome the human cares about:
 
 | Evidence required | Use | Read next |
 | --- | --- | --- |
-| A bounded task started, completed or failed, and how long it took | Job monitor with CronitorCLI or an SDK | [Job monitoring](https://cronitor.io/docs/cron-job-monitoring.md) |
-| A process, device, or loop reached a recurring useful checkpoint | Heartbeat monitor | [Heartbeat monitoring](https://cronitor.io/docs/heartbeat-monitoring.md) |
+| A bounded task started, completed or failed, and how long it took | Job monitor with a Cronitor SDK or CronitorCLI | [Job monitoring](https://cronitor.io/docs/cron-job-monitoring.md) |
+| A process, device, or loop reached a recurring useful checkpoint | Heartbeat monitor with a Cronitor SDK | [Heartbeat monitoring](https://cronitor.io/docs/heartbeat-monitoring.md) |
 | A website, API, port, certificate, or MCP server works from outside its failure domain | Uptime check | [Uptime monitoring](https://cronitor.io/docs/uptime-monitoring.md) |
 | Real browser traffic, JavaScript errors, performance, and Web Vitals | Site / RUM | [RUM quickstart](https://cronitor.io/docs/rum-quickstart.md) |
+| Application exceptions, stack traces, and captured error messages | Error App, Cronitor SDK, and `type=error` monitor | [Add error tracking](#add-error-tracking) |
 | Health and incidents must be communicated to other people | Status page | [Status pages](https://cronitor.io/docs/status-pages.md) |
 
 Before writing, find matching resources and the effective alert route:
@@ -257,7 +261,7 @@ setup_monitor({
 })
 ```
 
-Have the consumer report to the monitor, through an SDK or by calling the telemetry URL, only after it completes useful work. A separate timer that pings while the consumer is stuck proves the wrong thing. Verify with `get_status({"key": "queue-consumer"})` after a real checkpoint.
+Install the language's Cronitor SDK (or call the telemetry URL as a fallback) so the consumer pings the monitor, with optional metrics, only after it completes useful work. A separate timer that pings while the consumer is stuck proves the wrong thing. Verify with `get_status({"key": "queue-consumer"})` after a real checkpoint.
 
 ### Example: external API check
 
@@ -306,11 +310,87 @@ get_status_page({"key": "<status page key>"})
 
 The page is served at `https://<hosted_subdomain>.cronitorstatus.com`. Give the human the URL to open, and confirm it shows only the approved components. A public page is visible to anyone, so ask before creating one unless the human already approved it. Publishing an incident is a separate step: `create_issue` with `statuspages` set. See [Status pages](https://cronitor.io/docs/status-pages.md).
 
-Use the integration native to the real execution boundary. See [SDKs and integrations](https://cronitor.io/docs/sdks.md), [safe Kubernetes rollout](https://cronitor.io/guides/monitoring-kubernetes-cron-jobs#safe-agent-rollout), and the [Cronitor GitHub Action](https://github.com/cronitorio/monitor-github-actions). Reuse the repository's package manager and lockfile, preserve return values and exit status, and do not enable automatic discovery beyond the approved scope.
+When instrumenting application code, prefer installing the official [Cronitor SDK](https://cronitor.io/docs/sdks.md) for the language — it covers jobs, heartbeats, metrics, monitor configuration, and error tracking in one package. Use CronitorCLI for shell commands, or see [safe Kubernetes rollout](https://cronitor.io/guides/monitoring-kubernetes-cron-jobs#safe-agent-rollout) and the [Cronitor GitHub Action](https://github.com/cronitorio/monitor-github-actions). Reuse the repository's package manager and lockfile, preserve return values and exit status, and do not enable automatic discovery beyond the approved scope.
 
 **Done when:** the saved resource matches the proposal and Cronitor has observed one safe real event, checkpoint, probe, or pageview from the intended integration path.
 
 **If blocked:** report `configured but unverified` when configuration is saved but a real observation is unavailable. Report `blocked` when you cannot change the real runtime or configure the real target. Never manufacture verification.
+
+## Add error tracking
+
+Set up Cronitor Error Tracking end to end after the human asks for it or approves it in [Onboard a project](#onboard-a-project). See [Errors API](https://cronitor.io/docs/errors-api.md) for full resource details.
+
+### 1. Connect
+
+Follow [Connect Cronitor](#connect-cronitor). Creating apps requires `errors:write` (SDK Integration keys already include `errors:read` and `errors:write`; custom API keys must grant both).
+
+### 2. Reuse or create an Error App
+
+Discover existing apps first, then create one if none matches:
+
+```text
+list_error_apps({})
+create_error_app({"name": "Billing API"})
+```
+
+The create response returns `key` (`app_...`), `name`, `ingest_key`, and `ingest_url`. REST equivalent: `GET` and `POST https://cronitor.io/api/error-apps`. Treat the ingest key like a secret: store it in the runtime's secret store and configure it on the Cronitor SDK as `ingest_key`. Never paste the key into chat or commit it to source control. `ingest_url` is optional and defaults to `https://cronitor.link`. SDKs post envelopes to `/e`.
+
+### 3. Install and configure the Cronitor SDK
+
+Install the Cronitor SDK for the repository's language and configure `ingest_key` (with optional `ingest_url`, `CRONITOR_ENVIRONMENT`, and `CRONITOR_RELEASE`).
+
+- **Python** (`pip install 'cronitor>=4.10.0'`):
+  `cronitor.ingest_key` (optional `cronitor.ingest_url`); `cronitor.capture_message("...")` / `cronitor.capture_exception(err)`; `cronitor.flush(timeout=2.0)`.
+- **Node.js** (`npm install 'cronitor@^2.7.0'`):
+  `ingestKey` (optional `ingestUrl`); `cronitor.captureMessage("...")` / `cronitor.captureException(err)`; `await cronitor.flush(2000)`.
+- **Ruby** (`gem install cronitor -v '>=5.4.0'`):
+  `Cronitor.ingest_key` (optional `Cronitor.ingest_url`); `Cronitor.capture_message("...")` / `Cronitor.capture_exception(err)`; `Cronitor.flush(timeout: 2.0)`.
+- **PHP** (`composer require cronitor/cronitor-php:^1.2.0`):
+  Client `ingestKey` (optional `ingestUrl`); `$cronitor->captureMessage("...")` / `$cronitor->captureException($err)`; `$cronitor->flush(2.0)`.
+
+Install the listed version or newer. If the version is not yet on the package registry or the installed package has no capture API, stop and report the blocker rather than inventing an API or installing from an unapproved git URL.
+
+### 4. Send a test event and confirm arrival
+
+Send one unique test message containing a distinctive string from the application runtime and flush it. Never deliberately fail a production workload.
+
+Poll Cronitor until the event appears:
+
+```text
+list_errors({"app": "app_0123456789abcdef", "q": "cronitor-verify-1234"})
+```
+
+Use `get_error` or `list_error_events` if you need event details. Ingest is asynchronous, so wait and retry a few times before treating an empty list as a failure.
+
+### 5. Create the alert monitor
+
+Only after the test event is visible, create a `type: "error"` monitor with `create_monitors` so the verification event itself does not page anyone (`setup_monitor` supports only `heartbeat`, `job`, and `check`):
+
+```text
+create_monitors({
+  "monitors": [{
+    "type": "error",
+    "key": "billing-api-errors",
+    "name": "Billing API errors",
+    "error": {"apps": ["app_0123456789abcdef"]},
+    "assertions": ["error.new = 0", "error.regressed = 0"],
+    "notify": ["default"]
+  }]
+})
+get_monitor({"key": "billing-api-errors"})
+```
+
+One monitor per app: "<App name> errors". Spikes: `error.count < 500 over 5 minutes` or `error.group_count < 50 over 5 minutes`.
+
+REST equivalent: `POST https://cronitor.io/api/monitors`.
+
+### 6. Report the outcome
+
+Finish with [Report the outcome](#report-the-outcome). Report `verified` only when Cronitor listed the test event. The alert path remains `configured but unverified` unless a second event is sent after the monitor exists; tell the human that a second event may notify recipients and do not send it unless they ask.
+
+**Done when:** an Error App exists, the Cronitor SDK is configured with its `ingest_key`, Cronitor has listed the test event, and the `type=error` monitor has been created and read back.
+
+**If blocked:** report `configured but unverified` when the app and/or monitor are saved but the test event has not appeared, or when the required SDK version is unavailable. Report `blocked` when the key lacks `errors:write`, the installed package has no capture API, or you cannot change the runtime.
 
 ## Connect an alert destination
 
@@ -364,6 +444,8 @@ get_monitor({"key": "nightly-backup", "with_status": true, "with_events": true, 
 ```
 
 Compare Cronitor's saved schedule, timezone, rules, latest event, and alert reason with the real scheduler and runtime, and separate observed facts from inference. A failing monitor can mean a real failure, a wrong schedule or environment, missing telemetry, or stale configuration.
+
+When the failure is an application error group rather than a job or check, inspect it read-only with `list_errors`, `get_error`, `list_error_events`, and `get_error_event` (see [Errors API](https://cronitor.io/docs/errors-api.md)).
 
 **Done when:** you report the failure evidence, the most likely cause with confidence and alternatives, and the smallest next action. No remote state has changed.
 

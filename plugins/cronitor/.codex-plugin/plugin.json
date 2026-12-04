@@ -1,6 +1,6 @@
 {
   "name": "cronitor",
-  "version": "1.0.0+3e292f557cf9",
+  "version": "1.0.0+9222dc2075e9",
   "description": "Cronitor's hosted MCP server and agent skill: monitor cron jobs, background workers, heartbeats, websites, and APIs, and route alerts.",
   "author": {
     "name": "Cronitor",
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Cronitor",
     "shortDescription": "Monitor jobs, sites, and APIs",
-    "longDescription": "Connect Cronitor's hosted MCP server and agent skill. Your agent finds the scheduled jobs, workers, endpoints, and frontends in your project, asks what you want to monitor, then sets up job monitors, uptime checks, web analytics, status pages, and alert routing, and verifies each one.",
+    "longDescription": "Connect Cronitor's hosted MCP server and agent skill. Your agent finds the scheduled jobs, workers, endpoints, applications, and frontends in your project, asks what you want to monitor, then sets up job monitors, uptime checks, error tracking, web analytics, status pages, and alert routing, and verifies each one.",
     "developerName": "Cronitor",
     "category": "Developer Tools",
     "capabilities": [

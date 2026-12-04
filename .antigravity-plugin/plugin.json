@@ -3,7 +3,7 @@
   "name": "cronitor",
   "displayName": "Cronitor",
   "version": "1.0.4",
-  "description": "Connect Cronitor's hosted MCP server and agent skill to monitor cron jobs, background workers, heartbeats, websites, and APIs, and to route alerts.",
+  "description": "Connect Cronitor's hosted MCP server and agent skill to monitor cron jobs, background workers, heartbeats, websites, APIs, and application errors, and to route alerts.",
   "logo": "plugins/cronitor/assets/logo.svg",
   "suggestedPrompts": [
     "Set up Cronitor monitoring for this project",

@@ -1,7 +1,7 @@
 {
   "name": "cronitor",
-  "version": "1.0.0+3e292f557cf9",
-  "description": "Cronitor's hosted MCP server and agent skill: monitor cron jobs, background workers, heartbeats, websites, and APIs, and route alerts.",
+  "version": "1.0.0+9222dc2075e9",
+  "description": "Cronitor's hosted MCP server and agent skill: monitor cron jobs, background workers, heartbeats, websites, APIs, and application errors, and route alerts.",
   "author": {
     "name": "Cronitor",
     "url": "https://cronitor.io"

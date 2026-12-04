@@ -13,7 +13,7 @@
       "name": "cronitor",
       "source": "./plugins/cronitor",
       "version": "1.0.4",
-      "description": "Monitor cron jobs, background workers, heartbeats, websites, and APIs with Cronitor, and route alerts.",
+      "description": "Monitor cron jobs, background workers, heartbeats, websites, APIs, and application errors with Cronitor, and route alerts.",
       "author": {
         "name": "Cronitor",
         "email": "support@cronitor.io"

@@ -73,4 +73,19 @@ REST requests use HTTP Basic auth with the API key as the username and an empty 
 | Query analytics | `query_site({...})` | `cronitor site query --site K ...` | `POST /api/sites/query` |
 | JavaScript errors | `list_site_errors`, `get_site_error` | `cronitor site error list --site K`, `cronitor site error get E` | see https://cronitor.io/docs/sites-api.md |
 
-Per-resource REST documentation: https://cronitor.io/docs/monitors-api.md, https://cronitor.io/docs/metrics-api.md, https://cronitor.io/docs/groups-api.md, https://cronitor.io/docs/notifications-api.md, https://cronitor.io/docs/integrations-api.md, https://cronitor.io/docs/environments-api.md, https://cronitor.io/docs/issues-api.md, https://cronitor.io/docs/maintenance-windows-api.md, https://cronitor.io/docs/statuspages-api.md, https://cronitor.io/docs/sites-api.md, https://cronitor.io/docs/telemetry-api.md.
+## Error tracking
+
+| Task | MCP tool | CronitorCLI | REST |
+|------|----------|-------------|------|
+| List error apps | `list_error_apps({})` | `cronitor errors apps [--json]` (ingest key only in `--json`) | `GET /api/error-apps` |
+| Create error app | `create_error_app({"name": N})` | (use MCP or REST) | `POST /api/error-apps` |
+| Update error app | `update_error_app({"key": K, ...})` | (use MCP or REST) | `PATCH /api/error-apps/:key` |
+| Rotate app ingest key / delete app | `rotate_error_app_key`, `delete_error_app` | (use MCP or REST) | `POST /api/error-apps/:key/rotate-key`, `DELETE /api/error-apps/:key` |
+| List / inspect error groups | `list_errors({...})`, `get_error({"key": E})` | `cronitor errors list`, `cronitor errors get E` | `GET /api/errors`, `GET /api/errors/:key` |
+| Update error group status | `update_error({"key": E, "status": S})` | (use MCP or REST) | `PATCH /api/errors/:key` |
+| List / inspect error events | `list_error_events({"key": E})`, `get_error_event({"key": E, "event_id": ID})` | `cronitor errors events E` | `GET /api/errors/:key/events[/ID]` |
+| Create `type=error` alert monitor | `create_monitors({"monitors": [{"type": "error", "error": {...}, "assertions": [...], ...}]})` | `cronitor monitor create --data '{...}'` | `POST /api/monitors` |
+
+CronitorCLI error-tracking subcommands (`cronitor errors apps|list|get|events`) are read-only; CLI create/update/delete commands for error apps are not included yet, so use MCP or the REST API for writes.
+
+Per-resource REST documentation: https://cronitor.io/docs/monitors-api.md, https://cronitor.io/docs/metrics-api.md, https://cronitor.io/docs/groups-api.md, https://cronitor.io/docs/notifications-api.md, https://cronitor.io/docs/integrations-api.md, https://cronitor.io/docs/environments-api.md, https://cronitor.io/docs/issues-api.md, https://cronitor.io/docs/maintenance-windows-api.md, https://cronitor.io/docs/statuspages-api.md, https://cronitor.io/docs/sites-api.md, https://cronitor.io/docs/errors-api.md, https://cronitor.io/docs/telemetry-api.md.
