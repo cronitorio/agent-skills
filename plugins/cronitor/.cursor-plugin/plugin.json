@@ -1,8 +1,8 @@
 {
   "name": "cronitor",
   "displayName": "Cronitor",
-  "version": "1.0.4",
-  "description": "Monitor cron jobs, background workers, heartbeats, websites, APIs, and application errors with Cronitor, and route alerts.",
+  "version": "1.1.0",
+  "description": "Monitor cron jobs, background workers, heartbeats, websites, APIs, and application errors with Cronitor, route alerts, and act on new errors, scheduled sweeps, and incidents.",
   "author": {
     "name": "Cronitor",
     "email": "support@cronitor.io"

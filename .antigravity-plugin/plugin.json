@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "cronitor",
   "displayName": "Cronitor",
-  "version": "1.0.4",
-  "description": "Connect Cronitor's hosted MCP server and agent skill to monitor cron jobs, background workers, heartbeats, websites, APIs, and application errors, and to route alerts.",
+  "version": "1.1.0",
+  "description": "Connect Cronitor's hosted MCP server and agent skill to monitor cron jobs, background workers, heartbeats, websites, APIs, and application errors, route alerts, and act on new errors, scheduled sweeps, and incidents.",
   "logo": "plugins/cronitor/assets/logo.svg",
   "suggestedPrompts": [
     "Set up Cronitor monitoring for this project",

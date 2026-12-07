@@ -1,7 +1,7 @@
 {
   "name": "cronitor",
-  "version": "1.0.0+fe2cee2a7e37",
-  "description": "Cronitor's hosted MCP server and agent skill: monitor cron jobs, background workers, heartbeats, websites, and APIs, and route alerts.",
+  "version": "1.1.0+e625a0817eb6",
+  "description": "Cronitor's hosted MCP server and agent skill: set up monitoring for cron jobs, background workers, heartbeats, websites, APIs, and application errors, route alerts, and act on new errors, scheduled sweeps, and incidents.",
   "author": {
     "name": "Cronitor",
     "url": "https://cronitor.io"
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Cronitor",
     "shortDescription": "Monitor jobs, sites, and APIs",
-    "longDescription": "Connect Cronitor's hosted MCP server and agent skill. Your agent finds the scheduled jobs, workers, endpoints, applications, and frontends in your project, asks what you want to monitor, then sets up job monitors, uptime checks, error tracking, web analytics, status pages, and alert routing, and verifies each one.",
+    "longDescription": "Connect Cronitor's hosted MCP server and agent skill. Your agent finds the scheduled jobs, workers, endpoints, applications, and frontends in your project, asks what you want to monitor, then sets up job monitors, uptime checks, error tracking, web analytics, status pages, and alert routing, and verifies each one. Playbooks in the skill cover what comes after: scheduled sweeps, new errors, incidents, and routines that run your agent unattended.",
     "developerName": "Cronitor",
     "category": "Developer Tools",
     "capabilities": [

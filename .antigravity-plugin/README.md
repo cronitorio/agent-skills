@@ -6,6 +6,7 @@ Cronitor monitors cron jobs, background workers, heartbeats, websites, APIs, MCP
 
 - **Cronitor MCP server** at `https://cronitor.io/mcp`. Your agent uses it to read and change your Cronitor monitors, checks, sites, status pages, notification lists, and alert integrations. You sign in through your browser with OAuth; no API key is stored in the plugin.
 - **Cronitor skill.** Task recipes for onboarding a project, auditing coverage, adding monitoring, investigating failures, querying metrics, and changing configuration, plus a tool reference and two helper scripts.
+- **Playbooks**, inside the skill's `playbooks/` folder: what to check on a schedule, what to do when a new error comes in, what to tell people during an incident, and how to run your agent unattended. Each is a list of Cronitor MCP calls and CronitorCLI commands. Remove or edit any of them.
 
 ## What runs on your machine
 

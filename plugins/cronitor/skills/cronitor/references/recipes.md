@@ -28,6 +28,8 @@ codex plugin add cronitor@cronitor
 
 Or copy the skill folder into `~/.claude/skills/cronitor`.
 
+Its `playbooks/` cover sweeps, new errors, incidents and routines.
+
 ## Start with the user's request
 
 | The human wants to… | Follow this recipe | Complete when… |
