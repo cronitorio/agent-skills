@@ -5,7 +5,7 @@ Generated from the MCP tool registry in the Cronitor repository with
 tools change. The live `tools/list` response is authoritative for field-level
 schemas.
 
-87 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
+89 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
 are available to every role and write tools require a role that can edit that
 resource family.
 
@@ -84,6 +84,8 @@ resource family.
 | `connect_integration` | Start a browser connection for Slack or PagerDuty. Hand the authorize_url to the human. With add_to, the destination joins those notification lists when the human finishes, even if you stop polling; check_integration_connection reports added_to. | `integration:write` |
 | `check_integration_connection` | Poll a connect session started by connect_integration or create_integration until it is complete, failed, or expired. | `integration:read` |
 | `delete_integration` | Soft-delete one integration by service and label. In-use destinations return 409 unless force is true. | `integration:write` |
+| `enable_webhook_signing` | Enable Standard Webhooks signing for a webhook integration, or rotate its existing secret. Returns the whsec_ signing secret once; store it on the receiving endpoint immediately. Rotating replaces the previous secret with no overlap window. | `integration:write` |
+| `disable_webhook_signing` | Remove the signing secret from a webhook integration so future deliveries are unsigned. | `integration:write` |
 | `describe_monitor_assertions` | Use before writing assertions. Returns supported selectors, operators, value syntax, and examples generated from the monitor assertion parser's definitions. | `monitor:read` |
 | `describe_site_query` | Use before query_site. Returns metric meanings and units, supported query shapes, dimensions, ordering rules, time buckets, defaults, and a complete-days example. | `site:read` |
 | `list_issue_assignees` | Find active members of this organization by name or email before assigning an issue. Requires issue:write permission. Use the returned email in assigned_to or assign_to. Does not return roles or credentials. | `issue:write` |
