@@ -42,9 +42,9 @@ resource family.
 | `get_issue` | Get one issue by key with optional relationship expansions, matching `cronitor issue get`. | `issue:read` |
 | `create_issue` | Create an issue, optionally publishing it to status pages, matching `cronitor issue create`. | `issue:write` |
 | `update_issue` | Update supplied issue fields by key, matching `cronitor issue update`. Relationship arrays replace existing relationships. The updates array replaces the history: omitted existing update keys are deleted, and entries without keys create new updates. Fetch the issue first; retrying unkeyed updates is not idempotent. | `issue:write` |
-| `resolve_issue` | Resolve one issue through the DRF bulk state-change pathway, matching `cronitor issue resolve`. | `issue:write` |
+| `resolve_issue` | Resolve one issue and reset its failing monitors to healthy by default, matching `cronitor issue resolve`. | `issue:write` |
 | `delete_issue` | Delete one issue by key, matching `cronitor issue delete`. | `issue:write` |
-| `bulk_update_issues` | Delete, change state, or assign multiple issues, matching `cronitor issue bulk`. | `issue:write` |
+| `bulk_update_issues` | Delete, change state, or assign multiple issues, matching `cronitor issue bulk`. Resolving open issues resets their failing monitors by default. | `issue:write` |
 | `list_notification_lists` | List notification lists, matching `cronitor notification list`. | `monitor:read` |
 | `get_notification_list` | Get one notification list by key, matching `cronitor notification get`. | `monitor:read` |
 | `create_notification_list` | Create a notification list, matching `cronitor notification create`. | `monitor:write` |

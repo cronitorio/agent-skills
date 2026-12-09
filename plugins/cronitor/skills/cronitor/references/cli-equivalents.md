@@ -60,7 +60,7 @@ REST requests use HTTP Basic auth with the API key as the username and an empty 
 
 | Task | MCP tool | CronitorCLI | REST |
 |------|----------|-------------|------|
-| Issues | `list_issues`, `get_issue`, `create_issue`, `update_issue`, `resolve_issue`, `delete_issue`, `bulk_update_issues` | `cronitor issue <list|get|create|update|resolve|delete|bulk>` | `/api/issues[/K]` |
+| Issues | `list_issues`, `get_issue`, `create_issue`, `update_issue`, `resolve_issue`, `delete_issue`, `bulk_update_issues` | `cronitor issue <list|get|create|update|resolve [--no-reset]|delete|bulk>` | `/api/issues[/K]` |
 | Maintenance windows | `list_maintenance_windows`, `get_maintenance_window`, `create_maintenance_window`, `update_maintenance_window`, `delete_maintenance_window` | `cronitor maintenance <list|get|create|update|delete>` | `/api/maintenance_windows[/K]` |
 | Status pages | `list_status_pages`, `get_status_page`, `create_status_page`, `update_status_page`, `delete_status_page` | `cronitor statuspage <list|get|create|update|delete>` | `/api/statuspages[/K]` |
 | Status-page components | `list_status_page_components`, `create_status_page_component`, `update_status_page_component`, `delete_status_page_component` | `cronitor statuspage component <list|create|update|delete> --statuspage K` | `/api/statuspage_components[/K]` |

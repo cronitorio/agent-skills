@@ -97,7 +97,7 @@ checkout-api is passing again from Frankfurt and Dublin since 08:56 UTC, after 2
 Left to do: add the EU health check to the deploy checklist.
 ```
 
-A monitor's recovery resolves its own issue. If the incident was public, draft the `resolved` update and ask before publishing.
+A monitor's recovery resolves its own issue. Resolving an open issue manually resets its failing monitors to healthy by default (pass `reset_monitors: false`, or `--no-reset` in the CLI, to leave them failing). If the incident was public, draft the `resolved` update and ask before publishing.
 
 ## Planned work
 
@@ -119,7 +119,7 @@ cronitor maintenance create --data '{"name": "Database upgrade", "start": "2026-
 | `updates` with only the new entry | Every update you leave out is deleted |
 | Retrying `update_issue` after a timeout | An update without a `key` is created again. `get_issue` first |
 | `statuspages: []` by habit | `[]` unpublishes. Leave the field out to keep it |
-| `resolve_issue` on a monitor's issue | Let the monitor's recovery resolve it |
+| `resolve_issue` on a monitor's issue | Let the monitor's recovery resolve it; manual resolve resets failing monitors unless `reset_monitors: false` |
 | A second status page incident | A component with `autopublish` publishes by itself. Check `list_issues({"statuspage": "STATUS_PAGE_KEY", "state": ["unresolved"]})` first |
 | Ranking issues by `severity` | Issues a monitor opens have none until a person sets it |
 | Adding a person to a notification list so they see it | That changes who is alerted. Ask |
