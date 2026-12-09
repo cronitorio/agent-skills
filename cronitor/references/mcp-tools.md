@@ -95,7 +95,7 @@ resource family.
 | `list_error_events` | List recent error events belonging to an error group using compound cursor pagination. | `errors:read` |
 | `get_error_event` | Get a single error event with its scrubbed and context-trimmed stacktrace, breadcrumbs, tags, extra metadata, or capture_message details. | `errors:read` |
 | `list_error_apps` | List Error Apps for the organization, including each app's key, name, ingest_key, ingest_url, and last_event_at (ISO 8601 time of the most recent error event across all environments, or null if the app has never received an event). The ingest_key is masked (shortened to its first and last 4 characters) unless the caller has the errors:write scope. | `errors:read` |
-| `create_error_app` | Create a new Error App and return its key, name, ingest_key and ingest_url. | `errors:write` |
+| `create_error_app` | Create a new Error App and return its key, name, ingest_key, ingest_url, and default monitor. By default also creates a type='error' monitor ('<App name> errors') alerting on new and regressed error/fatal events with the default notification list; pass create_monitor=false to skip creating it. | `errors:write` |
 | `update_error_app` | Rename an Error App or change its filter_browser_extensions setting. Send only the fields to change; at least one is required. | `errors:write` |
 | `rotate_error_app_key` | Rotate an Error App's ingest key and return the updated app with its new ingest_key. The previous ingest key stops accepting events immediately. | `errors:write` |
 | `delete_error_app` | Delete an Error App, its error groups, and its stored error events. This cannot be undone. | `errors:write` |

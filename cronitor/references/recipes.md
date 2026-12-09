@@ -335,38 +335,32 @@ list_error_apps({})
 create_error_app({"name": "Billing API"})
 ```
 
-The create response returns `key` (`app_...`), `name`, `ingest_key`, and `ingest_url`. REST equivalent: `GET` and `POST https://cronitor.io/api/error-apps`. Treat the ingest key like a secret: store it in the runtime's secret store and configure it on the Cronitor SDK as `ingest_key`. Never paste the key into chat or commit it to source control. `ingest_url` is optional and defaults to `https://cronitor.link`. SDKs post envelopes to `/e`.
+The response returns `key` (`app_...`), `name`, `ingest_key`, `ingest_url`, and `monitor`. By default `create_error_app` also creates a `type: "error"` monitor (`"Billing API errors"`, `error`/`fatal`, `error.new = 0`, `error.regressed = 0`, `notify: ["default"]`, `realert_interval: "every 8 hours"`). Pass `"create_monitor": false` to skip it. REST: `GET`/`POST https://cronitor.io/api/error-apps`. Store `ingest_key` in the runtime's secret store; never paste it into chat or commit it. `ingest_url` defaults to `https://cronitor.link` (`/e`).
 
 ### 3. Install and configure the Cronitor SDK
 
-Install the Cronitor SDK for the repository's language and configure `ingest_key` (with optional `ingest_url`, `CRONITOR_ENVIRONMENT`, and `CRONITOR_RELEASE`).
+Install the SDK and configure `ingest_key` (optional `ingest_url`, `CRONITOR_ENVIRONMENT`, `CRONITOR_RELEASE`):
 
-- **Python** (`pip install 'cronitor>=4.10.0'`):
-  `cronitor.ingest_key` (optional `cronitor.ingest_url`); `cronitor.capture_message("...")` / `cronitor.capture_exception(err)`; `cronitor.flush(timeout=2.0)`.
-- **Node.js** (`npm install 'cronitor@^2.7.0'`):
-  `ingestKey` (optional `ingestUrl`); `cronitor.captureMessage("...")` / `cronitor.captureException(err)`; `await cronitor.flush(2000)`.
-- **Ruby** (`gem install cronitor -v '>=5.4.0'`):
-  `Cronitor.ingest_key` (optional `Cronitor.ingest_url`); `Cronitor.capture_message("...")` / `Cronitor.capture_exception(err)`; `Cronitor.flush(timeout: 2.0)`.
-- **PHP** (`composer require cronitor/cronitor-php:^1.2.0`):
-  Client `ingestKey` (optional `ingestUrl`); `$cronitor->captureMessage("...")` / `$cronitor->captureException($err)`; `$cronitor->flush(2.0)`.
+- **Python** (`pip install 'cronitor>=4.10.0'`): `cronitor.ingest_key`; `capture_message("...")` / `capture_exception(err)`; `flush(timeout=2.0)`.
+- **Node.js** (`npm install 'cronitor@^2.7.0'`): `ingestKey`; `captureMessage("...")` / `captureException(err)`; `await flush(2000)`.
+- **Ruby** (`gem install cronitor -v '>=5.4.0'`): `Cronitor.ingest_key`; `capture_message("...")` / `capture_exception(err)`; `flush(timeout: 2.0)`.
+- **PHP** (`composer require cronitor/cronitor-php:^1.2.0`): `ingestKey`; `captureMessage("...")` / `captureException($err)`; `flush(2.0)`.
 
-Install the listed version or newer. If the version is not yet on the package registry or the installed package has no capture API, stop and report the blocker rather than inventing an API or installing from an unapproved git URL.
+Install the listed version or newer. If unavailable or missing capture APIs, stop and report the blocker rather than inventing an API or installing from an unapproved git URL.
 
 ### 4. Send a test event and confirm arrival
 
-Send one unique test message containing a distinctive string from the application runtime and flush it. Never deliberately fail a production workload.
+Send one unique `info`-level test message and flush it (or pass `"create_monitor": false` first) so it does not page the default `error`/`fatal` monitor. Never deliberately fail a production workload.
 
-Poll Cronitor until the event appears:
+Poll until it appears (ingest is asynchronous, so retry a few times):
 
 ```text
 list_errors({"app": "app_0123456789abcdef", "q": "cronitor-verify-1234"})
 ```
 
-Use `get_error` or `list_error_events` if you need event details. Ingest is asynchronous, so wait and retry a few times before treating an empty list as a failure.
+### 5. Verify or customize the alert monitor
 
-### 5. Create the alert monitor
-
-Only after the test event is visible, create a `type: "error"` monitor with `create_monitors` so the verification event itself does not page anyone (`setup_monitor` supports only `heartbeat`, `job`, and `check`):
+Read back the default monitor with `get_monitor` (`monitor.key`) and use `update_monitor` to change notification lists, `realert_interval`, levels, or spike rules. If you reused an app without a monitor or passed `"create_monitor": false`, create one after verification (`setup_monitor` supports only `heartbeat`, `job`, and `check`):
 
 ```text
 create_monitors({
@@ -374,7 +368,7 @@ create_monitors({
     "type": "error",
     "key": "billing-api-errors",
     "name": "Billing API errors",
-    "error": {"apps": ["app_0123456789abcdef"]},
+    "error": {"apps": ["app_0123456789abcdef"], "level": ["error", "fatal"]},
     "assertions": ["error.new = 0", "error.regressed = 0"],
     "notify": ["default"]
   }]
@@ -382,15 +376,13 @@ create_monitors({
 get_monitor({"key": "billing-api-errors"})
 ```
 
-One monitor per app: "<App name> errors". Spikes: `error.count < 500 over 5 minutes` or `error.group_count < 50 over 5 minutes`.
-
-REST equivalent: `POST https://cronitor.io/api/monitors`.
+One monitor per app: "<App name> errors". Spikes: `error.count < 500 over 5 minutes` or `error.group_count < 50 over 5 minutes`. REST: `POST https://cronitor.io/api/monitors`.
 
 ### 6. Report the outcome
 
-Finish with [Report the outcome](#report-the-outcome). Report `verified` only when Cronitor listed the test event. The alert path remains `configured but unverified` unless a second event is sent after the monitor exists; tell the human that a second event may notify recipients and do not send it unless they ask.
+Finish with [Report the outcome](#report-the-outcome). Report `verified` only when Cronitor listed the test event. The alert path stays `configured but unverified` unless a matching error event is sent after the monitor is active; ask before sending one.
 
-**Done when:** an Error App exists, the Cronitor SDK is configured with its `ingest_key`, Cronitor has listed the test event, and the `type=error` monitor has been created and read back.
+**Done when:** an Error App exists, the SDK is configured with `ingest_key`, Cronitor has listed the test event, and the `type=error` monitor is verified with `get_monitor`.
 
 **If blocked:** report `configured but unverified` when the app and/or monitor are saved but the test event has not appeared, or when the required SDK version is unavailable. Report `blocked` when the key lacks `errors:write`, the installed package has no capture API, or you cannot change the runtime.
 
