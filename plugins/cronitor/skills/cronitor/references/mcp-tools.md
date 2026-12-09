@@ -5,7 +5,7 @@ Generated from the MCP tool registry in the Cronitor repository with
 tools change. The live `tools/list` response is authoritative for field-level
 schemas.
 
-89 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
+90 tools. Scope is the API-key scope the tool requires; with OAuth, read tools
 are available to every role and write tools require a role that can edit that
 resource family.
 
@@ -100,3 +100,4 @@ resource family.
 | `rotate_error_app_key` | Rotate an Error App's ingest key and return the updated app with its new ingest_key. The previous ingest key stops accepting events immediately. | `errors:write` |
 | `delete_error_app` | Delete an Error App, its error groups, and its stored error events. This cannot be undone. | `errors:write` |
 | `report_mcp_bug` | Report a bug or confusing behavior in a Cronitor MCP tool right after it returns an error, produces an unexpected or wrong result, or fails with a schema or validation error you could not resolve. Include the tool name, the arguments you sent, the exact error text, what you expected instead, and your client and model if known. Secrets, API keys, ping/telemetry URLs, tokens, emails, and argument values are stripped before sending; reports are emailed to Cronitor's support team (not the user's account), do not fix anything, and repeat reports of the same failure are deduplicated. Tell the user when you have filed a report. | `monitor:read` |
+| `render_monitor_chart` | Chart one monitor's duration, success rate, or counts over time. Returns every bucket per series: one series per region for checks, one for jobs and heartbeats. Hosts that support MCP Apps show the result as an interactive chart. For raw numbers across many monitors use get_metrics. | `monitor:read` |
