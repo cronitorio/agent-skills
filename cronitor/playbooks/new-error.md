@@ -48,7 +48,7 @@ More urgent: `handled` is `false`, `level` is `fatal`, the code takes money or w
 Read-only. Start at the top frame in the application's own code.
 
 ```bash
-git log --oneline -5 -- billing/charge.py     # what changed in the culprit file
+git log --oneline -5 -- billing/charge.py     # what changed at the error location
 git diff 2026.12.2..2026.12.3 -- billing/     # what first_release changed
 ```
 
