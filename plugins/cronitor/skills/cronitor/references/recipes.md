@@ -339,14 +339,29 @@ The response returns `key` (`app_...`), `name`, `ingest_key`, `ingest_url`, and 
 
 ### 3. Install and configure the Cronitor SDK
 
-Install the SDK and configure `ingest_key` (optional `ingest_url`, `CRONITOR_ENVIRONMENT`, `CRONITOR_RELEASE`):
+Install the SDK; set its ingest key (or `CRONITOR_INGEST_KEY`):
 
-- **Python** (`pip install 'cronitor>=4.10.0'`): `cronitor.ingest_key`; `capture_message("...")` / `capture_exception(err)`; `flush(timeout=2.0)`.
-- **Node.js** (`npm install 'cronitor@^2.7.0'`): `ingestKey`; `captureMessage("...")` / `captureException(err)`; `await flush(2000)`.
-- **Ruby** (`gem install cronitor -v '>=5.4.0'`): `Cronitor.ingest_key`; `capture_message("...")` / `capture_exception(err)`; `flush(timeout: 2.0)`.
-- **PHP** (`composer require cronitor/cronitor-php:^1.2.0`): `ingestKey`; `captureMessage("...")` / `captureException($err)`; `flush(2.0)`.
+- **Python** (`pip install cronitor`): `cronitor.init(ingest_key=key)`; `cronitor.capture_message("...")`; `cronitor.flush()`.
+- **Node.js** (`npm install cronitor`): `require('cronitor')({ingestKey})`; `cronitor.captureMessage("...")`; `await cronitor.flush()`.
+- **Browser** (`npm install cronitor-browser`): `Cronitor.init({ingestKey})`; `Cronitor.captureMessage("...")`.
+- **Ruby** (`gem install cronitor`): `Cronitor.ingest_key`; `Cronitor.capture_message("...")`; `Cronitor.flush`.
+- **PHP** (`composer require cronitor/cronitor-php`): `new Cronitor\Client(null, ['ingestKey' => $key])`; `$cronitor->registerErrorHandlers()`; `$cronitor->captureMessage("...")`; no flush.
+- **Go** (`go get github.com/cronitorio/cronitor-go/v2`): `cronitor.IngestKey`; `defer cronitor.RecoverAndRepanic()`; `cronitor.CaptureMessage("...")`; `cronitor.Flush(time.Second)`.
+- **Rust** (`cargo add cronitor-sdk`): `Client::new(Config::from_env().with_ingest_key(key))`; `client.capture_message("...", CaptureOptions::new())`; `client.flush(Duration::from_secs(2))`.
+- **.NET** (`dotnet add package Cronitor.Sdk`): `new CronitorClient(new CronitorOptions { IngestKey = key })`; `CaptureMessage("...")`; `Flush()`.
 
-Install the listed version or newer. If unavailable or missing capture APIs, stop and report the blocker rather than inventing an API or installing from an unapproved git URL.
+If the installed SDK lacks these calls, upgrade it; never invent an API or install from a git URL. Each captures uncaught errors. Frameworks add:
+
+- **Python**: Django, Flask, FastAPI: nothing more. Celery: `cronitor.celery.initialize(app)`. Other WSGI or ASGI apps: `CronitorWSGIMiddleware(app)`, `CronitorASGIMiddleware(app)`.
+- **Node.js**: Express: `cronitor.setupExpressErrorHandler(app)` after the routes.
+- **Browser**: React: import `cronitor-browser/react`, wrap the app in `Cronitor.ErrorBoundary`. Next.js: `cronitor-browser/nextjs` in `instrumentation-client.js`, `cronitor-browser/nextjs/server` in `instrumentation.js`.
+- **Ruby**: Rails: nothing more. Sinatra, Rack: `require 'cronitor/rack'`, `use Cronitor::Rack::CaptureExceptions`. Sidekiq: `require 'cronitor/sidekiq'`.
+- **PHP**: Laravel: `CRONITOR_INGEST_KEY` in `.env`, no client code. Monolog: `Cronitor\Monolog\Handler`.
+- **Go**: net/http, chi: `cronitor.Middleware`. Gin, Echo, Fiber: `New()` from `github.com/cronitorio/cronitor-go/{gin,echo,fiber}`. Laravel: `cronitorlaravel.Report`, `cronitorlaravel.Middleware{}`. slog: `cronitor.NewSlogHandler`.
+- **Rust**: crate features `axum` (`cronitor::tower::CronitorLayer`), `actix` (`cronitor::actix::Cronitor`), `tracing`, `log`. Loco, Laravel: `axum` and `tracing`.
+- **.NET**: ASP.NET Core: `Cronitor.Sdk.AspNetCore`, `builder.UseCronitor()`. Worker Service: `builder.UseCronitor()`. Serilog: `Cronitor.Sdk.Serilog`, `WriteTo.Cronitor(client)`.
+
+Using Sentry? Keep its SDK: set `dsn` to `https://<ingest_key>@cronitor.link/1`.
 
 ### 4. Send a test event and confirm arrival
 
@@ -384,7 +399,7 @@ Finish with [Report the outcome](#report-the-outcome). Report `verified` only wh
 
 **Done when:** an Error App exists, the SDK is configured with `ingest_key`, Cronitor has listed the test event, and the `type=error` monitor is verified with `get_monitor`.
 
-**If blocked:** report `configured but unverified` when the app and/or monitor are saved but the test event has not appeared, or when the required SDK version is unavailable. Report `blocked` when the key lacks `errors:write`, the installed package has no capture API, or you cannot change the runtime.
+**If blocked:** report `configured but unverified` when the app and/or monitor are saved but the test event has not appeared. Report `blocked` when the key lacks `errors:write`, the installed package has no capture API, or you cannot change the runtime.
 
 ## Connect an alert destination
 
