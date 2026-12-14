@@ -335,33 +335,33 @@ list_error_apps({})
 create_error_app({"name": "Billing API"})
 ```
 
-The response returns `key` (`app_...`), `name`, `ingest_key`, `ingest_url`, and `monitor`. By default `create_error_app` also creates a `type: "error"` monitor (`"Billing API errors"`, `error`/`fatal`, `error.new = 0`, `error.regressed = 0`, `notify: ["default"]`, `realert_interval: "every 8 hours"`). Pass `"create_monitor": false` to skip it. REST: `GET`/`POST https://cronitor.io/api/error-apps`. Store `ingest_key` in the runtime's secret store; never paste it into chat or commit it. `ingest_url` defaults to `https://cronitor.link` (`/e`).
+The response returns `key` (`app_...`), `name`, `ingest_key`, `ingest_url`, and `monitor`. By default `create_error_app` also creates a `type: "error"` monitor (`"Billing API errors"`, `error`/`fatal`, `error.new = 0`, `error.regressed = 0`, `notify: ["default"]`, `realert_interval: "every 8 hours"`). Pass `"create_monitor": false` to skip it. REST: `GET`/`POST https://monitor.io/api/error-apps`. Store `ingest_key` in the runtime's secret store; never paste it into chat or commit it. `ingest_url` defaults to `https://ingest.monitor.io` (`/e`).
 
-### 3. Install and configure the Cronitor SDK
+### 3. Install and configure the Monitor.io SDK
 
-Install the SDK; set its ingest key (or `CRONITOR_INGEST_KEY`):
+Install the SDK; set its ingest key (or `MONITORIO_INGEST_KEY`):
 
-- **Python** (`pip install cronitor`): `cronitor.init(ingest_key=key)`; `cronitor.capture_message("...")`; `cronitor.flush()`.
-- **Node.js** (`npm install cronitor`): `require('cronitor')({ingestKey})`; `cronitor.captureMessage("...")`; `await cronitor.flush()`.
-- **Browser** (`npm install cronitor-browser`): `Cronitor.init({ingestKey})`; `Cronitor.captureMessage("...")`.
-- **Ruby** (`gem install cronitor`): `Cronitor.ingest_key`; `Cronitor.capture_message("...")`; `Cronitor.flush`.
-- **PHP** (`composer require cronitor/cronitor-php`): `new Cronitor\Client(null, ['ingestKey' => $key])`; `$cronitor->registerErrorHandlers()`; `$cronitor->captureMessage("...")`; no flush.
-- **Go** (`go get github.com/cronitorio/cronitor-go/v2`): `cronitor.IngestKey`; `defer cronitor.RecoverAndRepanic()`; `cronitor.CaptureMessage("...")`; `cronitor.Flush(time.Second)`.
-- **Rust** (`cargo add cronitor-sdk`): `Client::new(Config::from_env().with_ingest_key(key))`; `client.capture_message("...", CaptureOptions::new())`; `client.flush(Duration::from_secs(2))`.
-- **.NET** (`dotnet add package Cronitor.Sdk`): `new CronitorClient(new CronitorOptions { IngestKey = key })`; `CaptureMessage("...")`; `Flush()`.
+- **Python** (`pip install monitorio-sdk`): `monitorio.init(ingest_key=key)`; `monitorio.capture_message("...")`; `monitorio.flush()`.
+- **Node.js** (`npm install @monitorio/sdk`): `require('@monitorio/sdk')({ingestKey})`; `monitorio.captureMessage("...")`; `await monitorio.flush()`.
+- **Browser** (`npm install @monitorio/browser`): `Monitorio.init({ingestKey})`; `Monitorio.captureMessage("...")`.
+- **Ruby** (`gem install monitorio`): `Monitorio.ingest_key`; `Monitorio.capture_message("...")`; `Monitorio.flush`.
+- **PHP** (`composer require monitorio/sdk`): `new \Monitorio\Client(null, ['ingestKey' => $key])`; `$monitorio->registerErrorHandlers()`; `$monitorio->captureMessage("...")`; no flush.
+- **Go** (`go get github.com/monitor-io/monitorio-go/v2`): `monitorio.IngestKey`; `defer monitorio.RecoverAndRepanic()`; `monitorio.CaptureMessage("...")`; `monitorio.Flush(time.Second)`.
+- **Rust** (`cargo add monitorio`): `Client::new(Config::from_env().with_ingest_key(key))`; `client.capture_message("...", CaptureOptions::new())`; `client.flush(Duration::from_secs(2))`.
+- **.NET** (`dotnet add package Monitorio.Sdk`): `new MonitorioClient(new MonitorioOptions { IngestKey = key })`; `CaptureMessage("...")`; `Flush()`.
 
 If the installed SDK lacks these calls, upgrade it; never invent an API or install from a git URL. Each captures uncaught errors. Frameworks add:
 
-- **Python**: Django, Flask, FastAPI: nothing more. Celery: `cronitor.celery.initialize(app)`. Other WSGI or ASGI apps: `CronitorWSGIMiddleware(app)`, `CronitorASGIMiddleware(app)`.
-- **Node.js**: Express: `cronitor.setupExpressErrorHandler(app)` after the routes.
-- **Browser**: React: import `cronitor-browser/react`, wrap the app in `Cronitor.ErrorBoundary`. Next.js: `cronitor-browser/nextjs` in `instrumentation-client.js`, `cronitor-browser/nextjs/server` in `instrumentation.js`.
-- **Ruby**: Rails: nothing more. Sinatra, Rack: `require 'cronitor/rack'`, `use Cronitor::Rack::CaptureExceptions`. Sidekiq: `require 'cronitor/sidekiq'`.
-- **PHP**: Laravel: `CRONITOR_INGEST_KEY` in `.env`, no client code. Monolog: `Cronitor\Monolog\Handler`.
-- **Go**: net/http, chi: `cronitor.Middleware`. Gin, Echo, Fiber: `New()` from `github.com/cronitorio/cronitor-go/{gin,echo,fiber}`. Laravel: `cronitorlaravel.Report`, `cronitorlaravel.Middleware{}`. slog: `cronitor.NewSlogHandler`.
-- **Rust**: crate features `axum` (`cronitor::tower::CronitorLayer`), `actix` (`cronitor::actix::Cronitor`), `tracing`, `log`. Loco, Laravel: `axum` and `tracing`.
-- **.NET**: ASP.NET Core: `Cronitor.Sdk.AspNetCore`, `builder.UseCronitor()`. Worker Service: `builder.UseCronitor()`. Serilog: `Cronitor.Sdk.Serilog`, `WriteTo.Cronitor(client)`.
+- **Python**: Django, Flask, FastAPI: nothing more. Celery: `monitorio.celery.initialize(app)`. Other WSGI or ASGI apps: `MonitorioWSGIMiddleware(app)`, `MonitorioASGIMiddleware(app)`.
+- **Node.js**: Express: `monitorio.setupExpressErrorHandler(app)` after the routes.
+- **Browser**: React: import `@monitorio/browser/react`, wrap the app in `Monitorio.ErrorBoundary`. Next.js: `@monitorio/browser/nextjs` in `instrumentation-client.js`, `@monitorio/browser/nextjs/server` in `instrumentation.js`.
+- **Ruby**: Rails: nothing more. Sinatra, Rack: `require 'monitorio/rack'`, `use Monitorio::Rack::CaptureExceptions`. Sidekiq: `require 'monitorio/sidekiq'`.
+- **PHP**: Laravel: `MONITORIO_INGEST_KEY` in `.env`, no client code. Monolog: `Monitorio\Monolog\Handler`.
+- **Go**: net/http, chi: `monitorio.Middleware`. Gin, Echo, Fiber: `New()` from `github.com/monitor-io/monitorio-go/{gin,echo,fiber}`. Laravel: `monitoriolaravel.Report`, `monitoriolaravel.Middleware{}`. slog: `monitorio.NewSlogHandler`.
+- **Rust**: crate features `axum` (`monitorio::tower::MonitorioLayer`), `actix` (`monitorio::actix::Monitorio`), `tracing`, `log`. Loco, Laravel: `axum` and `tracing`.
+- **.NET**: ASP.NET Core: `Monitorio.Sdk.AspNetCore`, `builder.UseMonitorio()`. Worker Service: `builder.UseMonitorio()`. Serilog: `Monitorio.Sdk.Serilog`, `WriteTo.Monitorio(client)`.
 
-Using Sentry? Keep its SDK: set `dsn` to `https://<ingest_key>@cronitor.link/1`.
+Using Sentry? Keep its SDK: set `dsn` to `https://<ingest_key>@ingest.monitor.io/1`.
 
 ### 4. Send a test event and confirm arrival
 
@@ -391,7 +391,7 @@ create_monitors({
 get_monitor({"key": "billing-api-errors"})
 ```
 
-One monitor per app: "<App name> errors". Spikes: `error.count < 500 over 5 minutes` or `error.group_count < 50 over 5 minutes`. REST: `POST https://cronitor.io/api/monitors`.
+One monitor per app: "<App name> errors". Spikes: `error.count < 500 over 5 minutes` or `error.group_count < 50 over 5 minutes`. REST: `POST https://monitor.io/api/monitors`.
 
 ### 6. Report the outcome
 
