@@ -1,8 +1,8 @@
 # Cronitor agent recipes
 
-Recipes for AI agents working on Cronitor monitoring for a human. Find the request in the table below.
+Recipes for AI agents working on Monitor.io monitoring for a human. Find the request in the table below.
 
-All docs: https://cronitor.io/llms.txt. Start with the request the human actually made. Do not turn an audit into an implementation, fix a failure during a diagnosis, or enable every applicable Cronitor product.
+All docs: https://monitor.io/llms.txt. Start with the request the human actually made. Do not turn an audit into an implementation, fix a failure during a diagnosis, or enable every applicable Monitor.io product.
 
 ## Install the Cronitor skill
 
@@ -35,10 +35,10 @@ Its `playbooks/` cover sweeps, new errors, incidents and routines.
 | The human wants to… | Follow this recipe | Complete when… |
 | --- | --- | --- |
 | Set up monitoring for a project | [Onboard a project](#onboard-a-project) | Every resource the human approved is verified, or marked configured but unverified with the step that remains |
-| Sign up or connect an account | [Connect Cronitor](#connect-cronitor) | A read-only call succeeds against the confirmed organization |
+| Sign up or connect an account | [Connect an account](#connect-an-account) | A read-only call succeeds against the confirmed organization |
 | Understand current coverage | [Audit monitoring](#audit-monitoring) | You report what is covered, what is not, and the evidence for each conclusion |
-| Monitor a workload or endpoint | [Add monitoring](#add-monitoring) | Cronitor observes the real workload or performs a successful real probe |
-| Track application exceptions and errors | [Add error tracking](#add-error-tracking) | An Error App exists, Cronitor has listed the test event, and the `type=error` monitor is saved and read back |
+| Monitor a workload or endpoint | [Add monitoring](#add-monitoring) | Monitor.io observes the real workload or performs a successful real probe |
+| Track application exceptions and errors | [Add error tracking](#add-error-tracking) | An Error App exists, Monitor.io has listed the test event, and the `type=error` monitor is saved and read back |
 | Send alerts to Slack, Teams, or another channel | [Connect an alert destination](#connect-an-alert-destination) | The destination is on the notification list and reads back |
 | Understand a failure | [Investigate a failure](#investigate-a-failure) | You explain the evidence, likely cause, and next action without changing state |
 | Understand performance, failure counts, or trends | [Query metrics](#query-metrics) | You report the numbers, the time range, and the environment they cover |
@@ -52,8 +52,8 @@ If a request contains several of these tasks, follow only the recipes needed for
 - Read the live MCP tool schemas before calling tools. They are authoritative when an example in this guide differs.
 - Use read-only discovery before writes and reconcile stable resource keys instead of creating duplicates.
 - Ask before expanding beyond the requested scope or creating public status pages or incidents, notification destinations, paid resources, or destructive changes.
-- MCP is the control plane, not the telemetry path. Jobs and heartbeats must send telemetry directly from the real runtime. Read [Control plane, not data plane](https://cronitor.io/docs/mcp-server.md#control-plane-not-data-plane).
-- Prefer installing the appropriate [Cronitor SDK](https://cronitor.io/docs/sdks.md) in the application environment for job monitoring, heartbeats, metrics, error tracking, and monitor configuration; use CronitorCLI for shell commands and host cron, and the monitor's telemetry URL as a fallback. The telemetry URL contains a telemetry-only key and is not a secret.
+- MCP is the control plane, not the telemetry path. Jobs and heartbeats must send telemetry directly from the real runtime. Read [Control plane, not data plane](https://monitor.io/docs/mcp-server.md#control-plane-not-data-plane).
+- Prefer installing the appropriate [Monitor.io SDK](https://monitor.io/docs/sdks.md) in the application environment for job monitoring, heartbeats, metrics, error tracking, and monitor configuration; use CronitorCLI for shell commands and host cron, and the monitor's telemetry URL as a fallback. The telemetry URL contains a telemetry-only key and is not a secret.
 - CronitorCLI and the SDKs read `CRONITOR_API_KEY`. `CRONITOR_API_KEY` must be the SDK Integration key. A host where the human ran `cronitor auth login` needs no key. Otherwise, ask the human to add it to the runtime's secret store, copied from Settings → API Keys → SDK Integration. Never ask for the value in chat or commit it.
 - Never send a setup-session ping and claim the workload is monitored. Never deliberately fail a production workload to test alerting.
 - Request event messages, invocation output, request headers or bodies, RUM visitor data, and private status-page configuration only when the task requires them.
@@ -67,7 +67,7 @@ Use this recipe when the human wants to start monitoring a project, for example 
 
 ### 1. Connect
 
-Follow [Connect Cronitor](#connect-cronitor).
+Follow [Connect an account](#connect-an-account).
 
 ### 2. Discover
 
@@ -78,9 +78,9 @@ Discovery is read-only. In the repository, look for:
 - public URLs and health routes in deploy configuration, environment examples, and the README;
 - a web frontend root layout, for the web analytics snippet;
 - backend services, web apps, or workers that throw exceptions, for error tracking;
-- existing Cronitor packages, monitor keys, and environment variables.
+- existing Monitor.io packages, monitor keys, and environment variables.
 
-In Cronitor, call `get_setup_context({})`, `get_status({})`, `list_notification_lists({})`, and `get_integration_services({})`. `get_setup_context` returns plan limits so the proposal fits the plan. If `get_status` reports "No monitors yet.", there is nothing to reconcile. Otherwise match what you found against existing monitors with `search_monitors` before you propose anything new. The default notification list emails the person who signed up, so a new monitor alerts someone from the start.
+In Monitor.io, call `get_setup_context({})`, `get_status({})`, `list_notification_lists({})`, and `get_integration_services({})`. `get_setup_context` returns plan limits so the proposal fits the plan. If `get_status` reports "No monitors yet.", there is nothing to reconcile. Otherwise match what you found against existing monitors with `search_monitors` before you propose anything new. The default notification list emails the person who signed up, so a new monitor alerts someone from the start.
 
 ### 3. Report and ask
 
@@ -114,7 +114,7 @@ Show one table with a row per resource: resource, type, how it reports, alert ro
 
 ### 5. Act
 
-Create resources with MCP. Install the repository's Cronitor SDK to instrument jobs, heartbeats, metrics, and errors (or use CronitorCLI for shell commands), following [Add monitoring](#add-monitoring) and [Add error tracking](#add-error-tracking). For hosts outside the repository, give the human the exact commands to run. Connect alert channels with [Connect an alert destination](#connect-an-alert-destination).
+Create resources with MCP. Install the repository's Monitor.io SDK to instrument jobs, heartbeats, metrics, and errors (or use CronitorCLI for shell commands), following [Add monitoring](#add-monitoring) and [Add error tracking](#add-error-tracking). For hosts outside the repository, give the human the exact commands to run. Connect alert channels with [Connect an alert destination](#connect-an-alert-destination).
 
 ### 6. Verify and report
 
@@ -124,13 +124,13 @@ Confirm each resource with a real event or probe, then [report the outcome](#rep
 
 **If blocked:** report the resources that were created, the ones that were not, and why. Do not leave half the proposal applied without saying so.
 
-## Connect Cronitor
+## Connect an account
 
 Pick the connection path in this order and do not ask the human to choose between options that are not available to them:
 
-1. **Already connected.** If Cronitor MCP tools are present in your session, use them. Read the published tool schemas and make one read-only call.
-2. **Your client supports MCP** (Claude Code, Claude, Cursor, Codex, VS Code, or another Streamable HTTP client). Add the server `https://monitor.io/mcp` using the exact steps for that client in [Connect your MCP client](https://cronitor.io/docs/mcp-server.md#connect-your-mcp-client), then let the human sign in or create an account in the same browser flow. The connection follows their current Cronitor organization. Prefer this path: it needs no key handling. If the Cronitor tools do not appear after the server is added, ask the human to sign in from the client's MCP panel (`/mcp` in Claude Code and Codex) or to start a new session, then continue.
-3. **No MCP support, but you have a shell.** Use [CronitorCLI](https://cronitor.io/docs/using-cronitor-cli.md). First try a read-only call such as `cronitor monitor list`; reuse working credentials. If installation or an update is needed, explain the change and obtain approval unless already authorized, then run one command. With `sudo`: `curl -fsSL 'https://cronitor.io/install-linux?sudo=1' | sh`. Already root, including a container or CI image running as root: `curl -fsSL 'https://cronitor.io/install-linux' | sh`. Installing to `/usr/bin` needs root or sudo; if you are neither, ask the human instead of running the installer. macOS and other options: [Installation](https://cronitor.io/docs/using-cronitor-cli.md#installation). Then sign in as described below.
+1. **Already connected.** If Monitor.io MCP tools are present in your session, use them. Read the published tool schemas and make one read-only call.
+2. **Your client supports MCP** (Claude Code, Claude, Cursor, Codex, VS Code, or another Streamable HTTP client). Add the server `https://monitor.io/mcp` using the exact steps for that client in [Connect your MCP client](https://monitor.io/docs/mcp-server.md#connect-your-mcp-client), then let the human sign in or create an account in the same browser flow. The connection follows their current Monitor.io organization. Prefer this path: it needs no key handling. If the Monitor.io tools do not appear after the server is added, ask the human to sign in from the client's MCP panel (`/mcp` in Claude Code and Codex) or to start a new session, then continue.
+3. **No MCP support, but you have a shell.** Use [CronitorCLI](https://monitor.io/docs/using-cronitor-cli.md). First try a read-only call such as `cronitor monitor list`; reuse working credentials. If installation or an update is needed, explain the change and obtain approval unless already authorized, then run one command. With `sudo`: `curl -fsSL 'https://cronitor.io/install-linux?sudo=1' | sh`. Already root, including a container or CI image running as root: `curl -fsSL 'https://cronitor.io/install-linux' | sh`. Installing to `/usr/bin` needs root or sudo; if you are neither, ask the human instead of running the installer. macOS and other options: [Installation](https://monitor.io/docs/using-cronitor-cli.md#installation). Then sign in as described below.
 4. **Neither is possible.** Report `blocked`, link the client setup section, and continue any repository-only work. Do not fall back to a credential pasted in chat.
 
 Never ask the human to paste an OAuth token, API key, or password into the conversation.
@@ -139,7 +139,7 @@ Never ask the human to paste an OAuth token, API key, or password into the conve
 
 `cronitor auth login` signs in or creates an account in the browser; `cronitor signup` is the same command. Pass `--timeout 30m` so the CLI waits long enough for a relayed link. Use `--no-browser` only when the browser is on another machine: the human runs `cronitor auth login --no-browser --timeout 30m` in a terminal they control and pastes the callback URL into that prompt, never into chat. Once you open the link, finish signing in within about 5 minutes. Restarting login invalidates the previous URL, so leave that command running. Confirm with `cronitor auth status`.
 
-Login installs a persistent machine credential owned by the organization. Explain that before starting, reuse the existing config path, and do not replace a credential without approval. Keep it for later work: `cronitor auth logout` stops every job that uses it, so never run it as cleanup. Read-only users receive telemetry-only access. Full steps and config ownership: [Authentication](https://cronitor.io/docs/using-cronitor-cli.md#authentication). CI and containers can supply `CRONITOR_API_KEY` from a secret manager instead.
+Login installs a persistent machine credential owned by the organization. Explain that before starting, reuse the existing config path, and do not replace a credential without approval. Keep it for later work: `cronitor auth logout` stops every job that uses it, so never run it as cleanup. Read-only users receive telemetry-only access. Full steps and config ownership: [Authentication](https://monitor.io/docs/using-cronitor-cli.md#authentication). CI and containers can supply `CRONITOR_API_KEY` from a secret manager instead.
 
 Once connected, confirm the organization with a compact inventory:
 
@@ -152,7 +152,7 @@ list_monitors({"detail": "summary", "page_size": 25})
 
 Over CronitorCLI the same discovery is `cronitor status`, `cronitor monitor list`, `cronitor environment list`, and `cronitor notification list`.
 
-The CLI and [REST API](https://cronitor.io/docs/api.md) expose the same resources. Use `detail: "summary"` on monitor and issue lists; paginate only when needed.
+The CLI and [REST API](https://monitor.io/docs/api.md) expose the same resources. Use `detail: "summary"` on monitor and issue lists; paginate only when needed.
 
 **Done when:** a read-only call succeeds and the organization is unambiguous.
 
@@ -171,16 +171,16 @@ search_monitors({"query": "nightly-backup"})
 get_monitor({"key": "nightly-backup", "with_status": true})
 ```
 
-To capture the whole account at once, `export_monitors({})` returns one Cronitor YAML document containing every monitor, in the same format `cronitor sync` consumes. Commit it when the human wants monitoring as code.
+To capture the whole account at once, `export_monitors({})` returns one Monitor.io YAML document containing every monitor, in the same format `cronitor sync` consumes. Commit it when the human wants monitoring as code.
 
 Report the audit in this form:
 
 ```text
 Covered
-- <workload or endpoint>: <Cronitor resource and evidence>
+- <workload or endpoint>: <Monitor.io resource and evidence>
 
 Gaps
-- <workload or endpoint>: <failure Cronitor cannot currently detect>
+- <workload or endpoint>: <failure Monitor.io cannot currently detect>
 
 Uncertain
 - <missing repository, runtime, account, or environment evidence>
@@ -189,9 +189,9 @@ Recommended next change
 - <smallest change that detects the most important uncovered failure>
 ```
 
-Do not equate a configured monitor with coverage. For jobs and heartbeats, look for evidence that the real runtime sends telemetry. For checks, confirm that Cronitor is probing the intended target and assertions.
+Do not equate a configured monitor with coverage. For jobs and heartbeats, look for evidence that the real runtime sends telemetry. For checks, confirm that Monitor.io is probing the intended target and assertions.
 
-**Done when:** every conclusion is tied to repository, deployment, or Cronitor evidence, and recommendations are clearly separated from changes actually made.
+**Done when:** every conclusion is tied to repository, deployment, or Monitor.io evidence, and recommendations are clearly separated from changes actually made.
 
 **If blocked:** report the observable portion of the audit and list the missing access or evidence. Do not guess that an unobservable runtime is covered.
 
@@ -201,12 +201,12 @@ Choose the monitor that proves the outcome the human cares about:
 
 | Evidence required | Use | Read next |
 | --- | --- | --- |
-| A bounded task started, completed or failed, and how long it took | Job monitor with a Cronitor SDK or CronitorCLI | [Job monitoring](https://cronitor.io/docs/cron-job-monitoring.md) |
-| A process, device, or loop reached a recurring useful checkpoint | Heartbeat monitor with a Cronitor SDK | [Heartbeat monitoring](https://cronitor.io/docs/heartbeat-monitoring.md) |
-| A website, API, port, certificate, or MCP server works from outside its failure domain | Uptime check | [Uptime monitoring](https://cronitor.io/docs/uptime-monitoring.md) |
-| Real browser traffic, JavaScript errors, performance, and Web Vitals | Site / RUM | [RUM quickstart](https://cronitor.io/docs/rum-quickstart.md) |
-| Application exceptions, stack traces, and captured error messages | Error App, Cronitor SDK, and `type=error` monitor | [Add error tracking](#add-error-tracking) |
-| Health and incidents must be communicated to other people | Status page | [Status pages](https://cronitor.io/docs/status-pages.md) |
+| A bounded task started, completed or failed, and how long it took | Job monitor with a Monitor.io SDK or CronitorCLI | [Job monitoring](https://monitor.io/docs/cron-job-monitoring.md) |
+| A process, device, or loop reached a recurring useful checkpoint | Heartbeat monitor with a Monitor.io SDK | [Heartbeat monitoring](https://monitor.io/docs/heartbeat-monitoring.md) |
+| A website, API, port, certificate, or MCP server works from outside its failure domain | Uptime check | [Uptime monitoring](https://monitor.io/docs/uptime-monitoring.md) |
+| Real browser traffic, JavaScript errors, performance, and Web Vitals | Site / RUM | [RUM quickstart](https://monitor.io/docs/rum-quickstart.md) |
+| Application exceptions, stack traces, and captured error messages | Error App, Monitor.io SDK, and `type=error` monitor | [Add error tracking](#add-error-tracking) |
+| Health and incidents must be communicated to other people | Status page | [Status pages](https://monitor.io/docs/status-pages.md) |
 
 Before writing, find matching resources and the effective alert route:
 
@@ -217,7 +217,7 @@ get_notification_list({"key": "default"})
 
 For a broad request, propose the change and get approval first: the workload, the resource to create or update and its stable key, schedule, timezone, and grace, environment, alert recipients, the runtime or probe change, how it will be verified, and how to roll it back. Do not ask again when the human already approved this exact scope; ask when discovery materially changes it.
 
-Use `setup_monitor` to create one monitor from a human description; it upserts by stable key. Use `create_monitors` for bulk creation or when the human supplies the exact monitor shape. If either result has `monitor_quota`, the plan limit disabled the listed monitors; tell the human. `setup_monitor` accepts `timezone` (an IANA name such as `America/New_York`) for cron schedules. Ask for it when the schedule is a cron expression and the human's timezone differs from the account's timezone, which Cronitor otherwise uses.
+Use `setup_monitor` to create one monitor from a human description; it upserts by stable key. Use `create_monitors` for bulk creation or when the human supplies the exact monitor shape. If either result has `monitor_quota`, the plan limit disabled the listed monitors; tell the human. `setup_monitor` accepts `timezone` (an IANA name such as `America/New_York`) for cron schedules. Ask for it when the schedule is a cron expression and the human's timezone differs from the account's timezone, which Monitor.io otherwise uses.
 
 ### Example: scheduled command
 
@@ -241,7 +241,7 @@ Have the real scheduler command report to the monitor. CronitorCLI is the prefer
 cronitor exec --no-stdout nightly-backup /usr/local/bin/nightly-backup
 ```
 
-CronitorCLI preserves start, completion, failure, duration, and exit status. It still sends the command string, so move secrets out of command arguments. Read [CronitorCLI safe use](https://cronitor.io/docs/using-cronitor-cli.md#safe-use). When neither the CLI nor an SDK fits the runtime, calling the returned telemetry URL directly from the job with `state=run` and then `state=complete` or `state=fail` is a fine fallback.
+CronitorCLI preserves start, completion, failure, duration, and exit status. It still sends the command string, so move secrets out of command arguments. Read [CronitorCLI safe use](https://monitor.io/docs/using-cronitor-cli.md#safe-use). When neither the CLI nor an SDK fits the runtime, calling the returned telemetry URL directly from the job with `state=run` and then `state=complete` or `state=fail` is a fine fallback.
 
 After one safe real run:
 
@@ -263,7 +263,7 @@ setup_monitor({
 })
 ```
 
-Install the language's Cronitor SDK (or call the telemetry URL as a fallback) so the consumer pings the monitor, with optional metrics, only after it completes useful work. A separate timer that pings while the consumer is stuck proves the wrong thing. Verify with `get_status({"key": "queue-consumer"})` after a real checkpoint.
+Install the language's Monitor.io SDK (or call the telemetry URL as a fallback) so the consumer pings the monitor, with optional metrics, only after it completes useful work. A separate timer that pings while the consumer is stuck proves the wrong thing. Verify with `get_status({"key": "queue-consumer"})` after a real checkpoint.
 
 ### Example: external API check
 
@@ -282,11 +282,11 @@ setup_monitor({
 })
 ```
 
-Cronitor performs the probe. Read the monitor back and observe a successful real probe. Use `describe_monitor_assertions` for assertion syntax and the [MCP monitoring guide](https://cronitor.io/guides/monitor-mcp-servers) for MCP endpoints.
+Monitor.io performs the probe. Read the monitor back and observe a successful real probe. Use `describe_monitor_assertions` for assertion syntax and the [MCP monitoring guide](https://monitor.io/guides/monitor-mcp-servers) for MCP endpoints.
 
 ### Example: web analytics and performance monitoring
 
-Create the site and add the tracking snippet from its response to the `<head>` of the frontend's root layout. If the frontend is a Next.js app or is bundled with npm, use the [Next.js or NPM package](https://cronitor.io/docs/rum-quickstart.md#nextjs) with the site's client key instead:
+Create the site and add the tracking snippet from its response to the `<head>` of the frontend's root layout. If the frontend is a Next.js app or is bundled with npm, use the [Next.js or NPM package](https://monitor.io/docs/rum-quickstart.md#nextjs) with the site's client key instead:
 
 ```text
 create_site({"name": "Example web app", "origin_allowlist": ["https://example.com"]})
@@ -298,7 +298,7 @@ The snippet holds the site's client key, which is meant for browsers and is not 
 query_site({"site": "<site key>", "type": "aggregation", "time": "1h"})
 ```
 
-Automated browsers do not verify the install. Until a real visit arrives, report `configured but unverified`. Use `describe_site_query` for metrics, filters, and date boundaries. See the [RUM quickstart](https://cronitor.io/docs/rum-quickstart.md).
+Automated browsers do not verify the install. Until a real visit arrives, report `configured but unverified`. Use `describe_site_query` for metrics, filters, and date boundaries. See the [RUM quickstart](https://monitor.io/docs/rum-quickstart.md).
 
 ### Example: status page
 
@@ -310,21 +310,21 @@ create_status_page_component({"statuspage": "<status page key>", "monitor": "api
 get_status_page({"key": "<status page key>"})
 ```
 
-The page is served at `https://<hosted_subdomain>.cronitorstatus.com`. Give the human the URL to open, and confirm it shows only the approved components. A public page is visible to anyone, so ask before creating one unless the human already approved it. Publishing an incident is a separate step: `create_issue` with `statuspages` set. See [Status pages](https://cronitor.io/docs/status-pages.md).
+The page is served at `https://<hosted_subdomain>.cronitorstatus.com`. Give the human the URL to open, and confirm it shows only the approved components. A public page is visible to anyone, so ask before creating one unless the human already approved it. Publishing an incident is a separate step: `create_issue` with `statuspages` set. See [Status pages](https://monitor.io/docs/status-pages.md).
 
 When instrumenting application code, prefer installing the official [Cronitor SDK](https://cronitor.io/docs/sdks.md) for the language — it covers jobs, heartbeats, metrics, monitor configuration, and error tracking in one package. Use CronitorCLI for shell commands, or see [safe Kubernetes rollout](https://cronitor.io/guides/monitoring-kubernetes-cron-jobs#safe-agent-rollout) and the [Cronitor GitHub Action](https://github.com/cronitorio/monitor-github-actions). Reuse the repository's package manager and lockfile, preserve return values and exit status, and do not enable automatic discovery beyond the approved scope.
 
-**Done when:** the saved resource matches the proposal and Cronitor has observed one safe real event, checkpoint, probe, or pageview from the intended integration path.
+**Done when:** the saved resource matches the proposal and Monitor.io has observed one safe real event, checkpoint, probe, or pageview from the intended integration path.
 
 **If blocked:** report `configured but unverified` when configuration is saved but a real observation is unavailable. Report `blocked` when you cannot change the real runtime or configure the real target. Never manufacture verification.
 
 ## Add error tracking
 
-Set up Cronitor Error Tracking end to end after the human asks for it or approves it in [Onboard a project](#onboard-a-project). See [Errors API](https://cronitor.io/docs/errors-api.md) for full resource details.
+Set up Monitor.io Error Tracking end to end after the human asks for it or approves it in [Onboard a project](#onboard-a-project). See [Errors API](https://monitor.io/docs/errors-api.md) for full resource details.
 
 ### 1. Connect
 
-Follow [Connect Cronitor](#connect-cronitor). Creating apps requires `errors:write` (SDK Integration keys already include `errors:read` and `errors:write`; custom API keys must grant both).
+Follow [Connect an account](#connect-an-account). Creating apps requires `errors:write` (SDK Integration keys already include `errors:read` and `errors:write`; custom API keys must grant both).
 
 ### 2. Reuse or create an Error App
 
@@ -395,9 +395,9 @@ One monitor per app: "<App name> errors". Spikes: `error.count < 500 over 5 minu
 
 ### 6. Report the outcome
 
-Finish with [Report the outcome](#report-the-outcome). Report `verified` only when Cronitor listed the test event. The alert path stays `configured but unverified` unless a matching error event is sent after the monitor is active; ask before sending one.
+Finish with [Report the outcome](#report-the-outcome). Report `verified` only when Monitor.io listed the test event. The alert path stays `configured but unverified` unless a matching error event is sent after the monitor is active; ask before sending one.
 
-**Done when:** an Error App exists, the SDK is configured with `ingest_key`, Cronitor has listed the test event, and the `type=error` monitor is verified with `get_monitor`.
+**Done when:** an Error App exists, the SDK is configured with `ingest_key`, Monitor.io has listed the test event, and the `type=error` monitor is verified with `get_monitor`.
 
 **If blocked:** report `configured but unverified` when the app and/or monitor are saved but the test event has not appeared. Report `blocked` when the key lacks `errors:write`, the installed package has no capture API, or you cannot change the runtime.
 
@@ -408,7 +408,7 @@ Creating a notification destination requires explicit approval. In [Onboard a pr
 1. Call `list_integrations({})` and reuse a matching destination. Call `get_integration_services({})` and offer only services marked `available`. Unavailable services return `plan_required`.
 2. Slack or PagerDuty: call `connect_integration({"service": "slack", "add_to": ["default"]})` and give the human the `authorize_url`. Do not open it yourself. Poll `check_integration_connection` every `poll_interval` seconds until the status is `complete`, `failed`, or `expired`. The link expires after 15 minutes.
 3. Services that take an API key or webhook URL: `create_integration({"service": "discord", "name": "#alerts", "add_to": ["default"]})`. Give the human the `authorize_url` and do not open it yourself. They enter the key or webhook URL in the browser. Do not ask for it in chat. Poll `check_integration_connection` the same way as Slack. They can also run `cronitor connect discord --add-to default` in their own terminal.
-4. Telegram: `create_integration` returns `link_required`. Send the human to the [Telegram guide](https://cronitor.io/docs/using-telegram-with-cronitor.md), or have them run `cronitor connect telegram`.
+4. Telegram: `create_integration` returns `link_required`. Send the human to the [Telegram guide](https://monitor.io/docs/using-telegram-with-cronitor.md), or have them run `cronitor connect telegram`.
 5. `add_to` keeps the list's other destinations. To attach an existing destination instead, the key is the integration's `service` and the value is the integration's `label`. Read the list, keep every channel already on it, add the new one, then read it back. The `notifications` map you send replaces the old one. A webhook reads back as its `identifier` rather than its label; keep that value as it is.
 
 ```text
@@ -417,7 +417,7 @@ update_notification_list({"key": "default", "notifications": {"emails": ["owner@
 get_notification_list({"key": "default"})
 ```
 
-Read [Integrations](https://cronitor.io/docs/integrations.md) and [MCP server integrations](https://cronitor.io/docs/mcp-server.md#integrations). Do not ask the human to paste provider tokens or webhook secrets into the conversation.
+Read [Integrations](https://monitor.io/docs/integrations.md) and [MCP server integrations](https://monitor.io/docs/mcp-server.md#integrations). Do not ask the human to paste provider tokens or webhook secrets into the conversation.
 
 **Done when:** the connect status is `complete` (or the create succeeded) and `added_to` or a read-back shows the destination on the list.
 
@@ -452,9 +452,9 @@ Request events or invocations only when the compact status does not answer the q
 get_monitor({"key": "nightly-backup", "with_status": true, "with_events": true, "with_invocations": true})
 ```
 
-Compare Cronitor's saved schedule, timezone, rules, latest event, and alert reason with the real scheduler and runtime, and separate observed facts from inference. A failing monitor can mean a real failure, a wrong schedule or environment, missing telemetry, or stale configuration.
+Compare Monitor.io's saved schedule, timezone, rules, latest event, and alert reason with the real scheduler and runtime, and separate observed facts from inference. A failing monitor can mean a real failure, a wrong schedule or environment, missing telemetry, or stale configuration.
 
-When the failure is an application error group rather than a job or check, inspect it read-only with `list_errors`, `get_error`, `list_error_events`, and `get_error_event` (see [Errors API](https://cronitor.io/docs/errors-api.md)).
+When the failure is an application error group rather than a job or check, inspect it read-only with `list_errors`, `get_error`, `list_error_events`, and `get_error_event` (see [Errors API](https://monitor.io/docs/errors-api.md)).
 
 **Done when:** you report the failure evidence, the most likely cause with confidence and alternatives, and the smallest next action. No remote state has changed.
 
@@ -525,4 +525,4 @@ Rollback:
 Remaining human step:
 ```
 
-Use `verified` only when Cronitor independently observed the failure-detection path the human asked for. For topics not linked above, use the [complete agent-readable documentation index](https://cronitor.io/docs/index.md).
+Use `verified` only when Monitor.io independently observed the failure-detection path the human asked for. For topics not linked above, use the [complete agent-readable documentation index](https://monitor.io/docs/index.md).

@@ -28,7 +28,7 @@ The canonical, always-current version of these recipes is https://cronitor.io/do
 | The human wants to… | Follow this recipe | Complete when… |
 | --- | --- | --- |
 | Set up monitoring for a project | [Onboard a project](#onboard-a-project) | Every resource the human approved is verified, or marked configured but unverified with the step that remains |
-| Connect an account | [Connect Cronitor](#connect-cronitor) | A read-only call succeeds against the confirmed organization |
+| Connect an account | [Connect an account](#connect-an-account) | A read-only call succeeds against the confirmed organization |
 | Understand current coverage | [Audit monitoring](#audit-monitoring) | You report what is covered, what is not, and the evidence for each conclusion |
 | Monitor a workload or endpoint | [Add monitoring](#add-monitoring) | Cronitor observes the real workload or performs a successful real probe |
 | Track application exceptions and errors | [Add error tracking](#add-error-tracking) | An Error App exists, Cronitor has listed the test event, and the `type=error` monitor is saved and read back |
@@ -77,13 +77,13 @@ Requires approval. `list_integrations({})` first and reuse a match. Slack, Pager
 
 Full recipe: `references/recipes.md#connect-an-alert-destination`.
 
-## Connect Cronitor
+## Connect an account
 
 For CLI login, reuse the intended config or choose a writable config owned by the intended OS user. Explain persistent unattended access before starting. Use ordinary `auth login` when CLI and browser are on the same computer. Pass `--timeout 30m` so the CLI waits long enough for a relayed link. Use `--no-browser` only when the browser is on another machine: the human runs `auth login --no-browser --timeout 30m` in a terminal they can access directly, signs in through the printed authorization URL, then pastes the full localhost callback URL into the CLI's hidden prompt, even if the browser shows a connection error. Once you open the link, finish signing in within about 5 minutes. Restarting login invalidates the previous URL. Keep the command running. Never ask for callback URLs, authorization codes, PKCE verifiers, or tokens in chat or recorded tool arguments. If the human cannot access the terminal prompt, report the blocker. Run `cronitor auth status` after success. Do not replace existing credentials or run `auth logout` as automatic cleanup: logout revokes access for jobs using that key. Read-only users receive telemetry-only CLI credentials; report that limitation when the task needs resource management.
 
 Confirm the selected organization with a compact read-only inventory: `get_status({})`, `list_environments({})`, `list_notification_lists({})`, `list_monitors({"detail": "summary", "page_size": 25})`. Without MCP, the same calls are `cronitor status`, `cronitor monitor list`, `cronitor environment list`, and `cronitor notification list`. Use summary mode for monitor and issue lists and paginate only when needed.
 
-Done when a read-only call succeeds and the organization is unambiguous. Full recipe: `references/recipes.md#connect-cronitor`.
+Done when a read-only call succeeds and the organization is unambiguous. Full recipe: `references/recipes.md#connect-an-account`.
 
 ## Audit monitoring
 
