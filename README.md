@@ -20,7 +20,7 @@ One skill that lets the agent you already use run [Cronitor](https://cronitor.io
    Sweep every morning at 7 and start yourself when a monitor fails.
    ```
 
-Or install the plugin, which adds the skill and the MCP server at `https://cronitor.io/mcp`:
+Or install the plugin, which adds the skill and the MCP server at `https://monitor.io/mcp`:
 
 ```bash
 claude plugin marketplace add cronitorio/agent-skills && claude plugin install cronitor@cronitor   # Claude Code

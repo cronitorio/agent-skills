@@ -18,7 +18,7 @@ Your human creates a custom API key in Settings → API Keys with only `monitor:
 
 ```bash
 claude mcp add-json --scope user cronitor \
-  '{"type":"http","url":"https://cronitor.io/mcp","headers":{"Authorization":"Bearer ${CRONITOR_API_KEY}"}}'
+  '{"type":"http","url":"https://monitor.io/mcp","headers":{"Authorization":"Bearer ${CRONITOR_API_KEY}"}}'
 ```
 
 ## 2. Create the routine where you run
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm install -g @anthropic-ai/claude-code
       - run: |
-          claude mcp add-json cronitor '{"type":"http","url":"https://cronitor.io/mcp","headers":{"Authorization":"Bearer ${CRONITOR_API_KEY}"}}'
+          claude mcp add-json cronitor '{"type":"http","url":"https://monitor.io/mcp","headers":{"Authorization":"Bearer ${CRONITOR_API_KEY}"}}'
           claude -p "Run a Cronitor sweep for production. Print the report." --allowedTools "mcp__cronitor__*"
 ```
 
