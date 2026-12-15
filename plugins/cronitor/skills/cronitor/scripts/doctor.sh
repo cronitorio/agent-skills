@@ -5,7 +5,7 @@
 # machine. Never prints secret values. Always exits 0 so it is safe to run
 # from any harness; read the output, not the exit status.
 
-MCP_URL="${CRONITOR_MCP_URL:-https://cronitor.io/mcp}"
+MCP_URL="${CRONITOR_MCP_URL:-https://monitor.io/mcp}"
 cli_ok=0
 cli_auth=""
 cli_org=""

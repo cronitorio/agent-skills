@@ -2,7 +2,7 @@
   "mcpServers": {
     "cronitor": {
       "type": "http",
-      "url": "https://cronitor.io/mcp"
+      "url": "https://monitor.io/mcp"
     }
   }
 }
